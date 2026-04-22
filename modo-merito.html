@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modo Mérito</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0d0d0f;
+    --bg2: #16161a;
+    --bg3: #1e1e24;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0eee8;
+    --text2: #8a8a9a;
+    --text3: #5a5a6a;
+    --gold: #e8b84b;
+    --gold2: #c49a2e;
+    --gold-bg: rgba(232,184,75,0.08);
+    --gold-bg2: rgba(232,184,75,0.15);
+    --green: #4ecb71;
+    --green-bg: rgba(78,203,113,0.08);
+    --red: #e05c5c;
+    --red-bg: rgba(224,92,92,0.08);
+    --blue: #5b8dee;
+    --blue-bg: rgba(91,141,238,0.08);
+    --purple: #9b6dff;
+    --purple-bg: rgba(155,109,255,0.08);
+    --radius: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* AUTH */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: radial-gradient(ellipse at 30% 20%, rgba(155,109,255,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(232,184,75,0.06) 0%, transparent 60%);
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 3rem 2.5rem;
+  }
+
+  .auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2.5rem;
+  }
+
+  .auth-logo-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--gold);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .auth-logo h1 { font-size: 22px; font-weight: 700; }
+  .auth-logo span { display: block; font-size: 12px; color: var(--text2); font-weight: 400; font-family: 'DM Sans', sans-serif; }
+
+  .auth-tabs {
+    display: flex;
+    background: var(--bg3);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 2rem;
+    gap: 4px;
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text2);
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .auth-tab.active {
+    background: var(--bg2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+
+  .form-group input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus { border-color: var(--gold); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--gold);
+    color: #0d0d0f;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  .btn-primary:hover { background: var(--gold2); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .auth-error {
+    background: var(--red-bg);
+    border: 1px solid rgba(224,92,92,0.3);
+    color: var(--red);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-top: 1rem;
+    display: none;
+  }
+
+  /* MAIN APP */
+  #app-screen { display: none; min-height: 100vh; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(13,13,15,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .top-bar-logo { display: flex; align-items: center; gap: 10px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; }
+  .top-bar-logo-icon { width: 32px; height: 32px; background: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+
+  .top-bar-right { display: flex; align-items: center; gap: 1.5rem; }
+
+  .level-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold-bg);
+    border: 1px solid rgba(232,184,75,0.2);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    font-family: 'Syne', sans-serif;
+  }
+
+  .points-display {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .points-display strong { color: var(--text); font-family: 'Syne', sans-serif; }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-logout:hover { border-color: var(--border2); color: var(--text); }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    gap: 4px;
+    padding: 0 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .nav-item {
+    padding: 14px 18px;
+    font-size: 14px;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .nav-item:hover { color: var(--text); }
+  .nav-item.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* CONTENT */
+  .content { padding: 2rem; max-width: 900px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* DASHBOARD */
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+  }
+
+  .card-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .card-value { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 700; color: var(--gold); }
+  .card-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  .level-card {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .level-info { flex: 1; }
+  .level-name { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; }
+  .level-num { font-size: 13px; color: var(--text2); margin-bottom: 1rem; }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--bg3);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .progress-label { font-size: 12px; color: var(--text2); }
+
+  .level-icon { font-size: 64px; }
+
+  /* HABITS */
+  .section-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 1.5rem; }
+  .section-title span { color: var(--text2); font-size: 14px; font-weight: 400; margin-left: 8px; }
+
+  .habits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+
+  .habit-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s;
+    gap: 1rem;
+  }
+
+  .habit-item:hover { border-color: var(--border2); }
+
+  .habit-item.done {
+    border-color: rgba(78,203,113,0.3);
+    background: var(--green-bg);
+  }
+
+  .habit-left { flex: 1; }
+  .habit-name { font-weight: 500; font-size: 15px; margin-bottom: 4px; }
+  .habit-pts { font-size: 13px; color: var(--gold); font-family: 'Syne', sans-serif; font-weight: 600; }
+
+  .habit-check {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+
+  .habit-item.done .habit-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: #0d0d0f;
+  }
+
+  .add-habit-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1.2rem;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .add-habit-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* BAD MOMENT */
+  .bad-moment-area {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .bad-moment-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; margin-bottom: 0.5rem; }
+  .bad-moment-sub { font-size: 13px; color: var(--text2); margin-bottom: 1rem; }
+
+  .bad-moment-area textarea {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 1rem;
+  }
+
+  .bad-moment-area textarea:focus { border-color: rgba(232,184,75,0.3); }
+
+  .btn-secondary {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--border2); }
+
+  .ai-response {
+    margin-top: 1rem;
+    background: var(--purple-bg);
+    border: 1px solid rgba(155,109,255,0.2);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    display: none;
+  }
+
+  .ai-response-header { font-size: 12px; color: var(--purple); font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .ai-response-text { font-size: 14px; color: var(--text); line-height: 1.7; }
+  .ai-next-reward { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(155,109,255,0.15); font-size: 13px; color: var(--text2); }
+  .ai-next-reward strong { color: var(--gold); }
+
+  /* REWARDS */
+  .rewards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+
+  .reward-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    transition: all 0.2s;
+  }
+
+  .reward-item.unlocked {
+    border-color: rgba(232,184,75,0.3);
+    cursor: pointer;
+  }
+
+  .reward-item.unlocked:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,184,75,0.1); }
+
+  .reward-item.locked { opacity: 0.5; }
+
+  .reward-emoji { font-size: 32px; margin-bottom: 0.8rem; display: block; }
+  .reward-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .reward-cost { font-size: 13px; color: var(--gold); margin-bottom: 1rem; }
+  .reward-status { font-size: 12px; color: var(--text2); }
+
+  .btn-claim {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    background: var(--gold);
+    color: #0d0d0f;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s;
+    margin-top: 0.8rem;
+  }
+
+  .btn-claim:hover { background: var(--gold2); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    width: 100%;
+    max-width: 440px;
+    transform: translateY(10px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 0.5rem; }
+  .modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+
+  .modal-close {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+    margin-top: -4px;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  /* ROULETTE */
+  .roulette-wheel {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+
+  .roulette-canvas { width: 200px; height: 200px; border-radius: 50%; }
+
+  .roulette-pointer {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 24px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  }
+
+  .roulette-result {
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    min-height: 32px;
+  }
+
+  .btn-spin {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    margin-bottom: 1rem;
+    transition: all 0.2s;
+  }
+
+  .btn-spin:hover { background: var(--gold-bg); }
+  .btn-spin:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* LEVEL UP CELEBRATION */
+  .levelup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .levelup-overlay.show { opacity: 1; pointer-events: all; }
+
+  .levelup-card {
+    text-align: center;
+    padding: 3rem;
+    background: var(--bg2);
+    border: 1px solid rgba(232,184,75,0.4);
+    border-radius: var(--radius-xl);
+    max-width: 360px;
+    width: 100%;
+  }
+
+  .levelup-icon { font-size: 72px; margin-bottom: 1rem; animation: levelup-pulse 0.6s ease-in-out infinite alternate; }
+  @keyframes levelup-pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+  .levelup-card h2 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--gold); margin-bottom: 0.5rem; }
+  .levelup-card p { color: var(--text2); margin-bottom: 2rem; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.5rem;
+    font-size: 14px;
+    z-index: 9999;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 320px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: rgba(78,203,113,0.4); }
+  .toast.gold { border-color: rgba(232,184,75,0.4); }
+
+  /* HISTORY */
+  .history-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .history-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .history-dot.good { background: var(--green); }
+  .history-dot.reward { background: var(--gold); }
+  .history-dot.bad { background: var(--red); }
+
+  .history-text { flex: 1; font-size: 14px; }
+  .history-date { font-size: 12px; color: var(--text3); }
+  .history-pts { font-size: 13px; font-weight: 600; color: var(--green); font-family: 'Syne', sans-serif; }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text2); font-size: 15px; }
+  .empty-state-icon { font-size: 48px; margin-bottom: 1rem; display: block; }
+
+  /* LOADING */
+  .loading-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .loading-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text { color: var(--text2); font-size: 14px; }
+
+  .spinning { animation: spin 0.7s linear infinite !important; }
+
+  @media (max-width: 640px) {
+    .dash-grid { grid-template-columns: 1fr; }
+    .habits-grid { grid-template-columns: 1fr; }
+    .level-card { flex-direction: column; gap: 1rem; }
+    .content { padding: 1.5rem 1rem; }
+    .top-bar { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Cargando Modo Mérito...</div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-screen" style="display:none">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🏆</div>
+      <div>
+        <h1>Modo Mérito</h1>
+        <span>Construí tus hábitos, ganá tus recompensas</span>
+      </div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Ingresar</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Crear cuenta</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Entrar</button>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="reg-name" placeholder="Tu nombre">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter') doRegister()">
+      </div>
+      <button class="btn-primary" onclick="doRegister()">Crear cuenta</button>
+    </div>
+    <div class="auth-error" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="top-bar">
+    <div class="top-bar-logo">
+      <div class="top-bar-logo-icon">🏆</div>
+      Modo Mérito
+    </div>
+    <div class="top-bar-right">
+      <div class="level-badge" id="top-level-badge">Nv 1 — Aprendiz</div>
+      <div class="points-display">
+        <strong id="top-points">0</strong> pts
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-item active" onclick="showSection('dashboard')">Inicio</div>
+    <div class="nav-item" onclick="showSection('habits')">Hábitos</div>
+    <div class="nav-item" onclick="showSection('rewards')">Recompensas</div>
+    <div class="nav-item" onclick="showSection('history')">Historial</div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="section-dashboard">
+      <div class="dash-grid">
+        <div class="card level-card">
+          <div class="level-info">
+            <div class="level-name" id="dash-level-name">Aprendiz</div>
+            <div class="level-num" id="dash-level-num">Nivel 1</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="dash-progress" style="width:0%"></div>
+            </div>
+            <div class="progress-label" id="dash-progress-label">0 / 300 pts para el próximo nivel</div>
+          </div>
+          <div class="level-icon" id="dash-level-icon">🌱</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Puntos totales</div>
+          <div class="card-value" id="dash-total-pts">0</div>
+          <div class="card-sub">Acumulados desde el inicio</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Hábitos hoy</div>
+          <div class="card-value" id="dash-habits-today">0</div>
+          <div class="card-sub" id="dash-habits-sub">de 0 completados</div>
+        </div>
+      </div>
+
+      <!-- Próxima recompensa -->
+      <div class="card" style="margin-bottom:2rem" id="dash-next-reward-card">
+        <div class="card-label">Próxima recompensa</div>
+        <div style="display:flex;align-items:center;gap:1rem;margin-top:0.5rem">
+          <span style="font-size:28px" id="dash-reward-emoji">🎬</span>
+          <div style="flex:1">
+            <div style="font-family:'Syne',sans-serif;font-weight:600;margin-bottom:4px" id="dash-reward-name">Ir al cine</div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="dash-reward-progress" style="width:0%;background:var(--purple)"></div>
+            </div>
+            <div style="font-size:12px;color:var(--text2);margin-top:4px" id="dash-reward-label">0 / 100 pts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bad moment quick access -->
+      <div class="bad-moment-area">
+        <div class="bad-moment-title">¿Tuviste un momento difícil?</div>
+        <div class="bad-moment-sub">Contame qué pasó. No te voy a restar puntos, te voy a dar una perspectiva.</div>
+        <textarea id="bad-moment-text" placeholder="Ej: Procrastiné toda la tarde, no hice lo que tenía que hacer..."></textarea>
+        <button class="btn-secondary" onclick="submitBadMoment()">Enviar y recibir consejo</button>
+        <div class="ai-response" id="ai-response-box">
+          <div class="ai-response-header">💜 Perspectiva</div>
+          <div class="ai-response-text" id="ai-response-text"></div>
+          <div class="ai-next-reward" id="ai-next-reward-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HABITS -->
+    <div class="section" id="section-habits">
+      <div class="section-title">Hábitos de hoy <span id="habits-date-label"></span></div>
+      <div class="habits-grid" id="habits-grid"></div>
+      <button class="add-habit-btn" onclick="openAddHabit('habit')">+ Agregar nuevo hábito</button>
+
+      <div style="margin-top:1rem;padding-top:1.5rem;border-top:1px solid var(--border)">
+        <div class="section-title">Hábitos personalizados</div>
+        <div class="habits-grid" id="custom-habits-grid"></div>
+      </div>
+    </div>
+
+    <!-- REWARDS -->
+    <div class="section" id="section-rewards">
+      <div class="section-title">Recompensas <span id="rewards-pts-label"></span></div>
+      <div class="rewards-grid" id="rewards-grid"></div>
+      <button class="add-habit-btn" style="margin-top:1.5rem" onclick="openAddHabit('reward')">+ Agregar recompensa personalizada</button>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="section" id="section-history">
+      <div class="section-title">Historial</div>
+      <div id="history-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: Add habit or reward -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('add-modal')">×</button>
+    <div class="modal-title" id="modal-title">Nuevo hábito</div>
+    <div class="modal-sub" id="modal-sub">Dale un nombre y girá la ruleta para ver cuántos puntos vale.</div>
+
+    <div class="form-group">
+      <label id="modal-name-label">Nombre del hábito</label>
+      <input type="text" id="modal-name-input" placeholder="Ej: Meditar 10 minutos">
+    </div>
+
+    <!-- Roulette -->
+    <div class="roulette-wheel">
+      <div class="roulette-pointer">▼</div>
+      <canvas class="roulette-canvas" id="roulette-canvas" width="200" height="200"></canvas>
+    </div>
+    <div class="roulette-result" id="roulette-result">Girá la ruleta</div>
+
+    <button class="btn-spin" id="spin-btn" onclick="spinRoulette()">🎲 Girar ruleta</button>
+
+    <div id="emoji-picker" style="display:none;margin-bottom:1rem">
+      <label style="font-size:13px;color:var(--text2);display:block;margin-bottom:8px">Elegí un emoji</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">🎬</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">🍳</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">🧪</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">💪</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">🤝</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">😬</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">🫂</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">🏆</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">✨</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">🎵</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">📚</span>
+        <span class="emoji-opt" onclick="selectEmoji(this)" style="font-size:22px;cursor:pointer;padding:4px;border-radius:6px;border:1px solid transparent;transition:border-color 0.2s">🌿</span>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="modal-save-btn" onclick="saveCustomItem()" style="margin-top:0.5rem;opacity:0.4;pointer-events:none">Guardar</button>
+  </div>
+</div>
+
+<!-- MODAL: Claim reward -->
+<div class="modal-overlay" id="claim-modal">
+  <div class="modal" style="text-align:center">
+    <button class="modal-close" onclick="closeModal('claim-modal')">×</button>
+    <div style="font-size:56px;margin-bottom:1rem" id="claim-emoji">🏆</div>
+    <div class="modal-title" id="claim-name">Recompensa</div>
+    <div style="font-size:14px;color:var(--text2);margin:0.5rem 0 1.5rem">¿Querés canjear esta recompensa?</div>
+    <div style="font-size:13px;color:var(--gold);margin-bottom:1.5rem">Costo: <strong id="claim-cost">0</strong> pts</div>
+    <button class="btn-primary" onclick="confirmClaim()">Sí, me lo merezco 🎉</button>
+    <button class="btn-secondary" onclick="closeModal('claim-modal')" style="width:100%;margin-top:0.75rem">Cancelar</button>
+  </div>
+</div>
+
+<!-- LEVEL UP -->
+<div class="levelup-overlay" id="levelup-overlay">
+  <div class="levelup-card">
+    <div class="levelup-icon" id="levelup-icon">⭐</div>
+    <h2>¡Subiste de nivel!</h2>
+    <p id="levelup-text">Ahora sos un Aprendiz</p>
+    <button class="btn-primary" onclick="closeLevelUp()" style="width:auto;padding:10px 32px">¡Genial!</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// CONFIG — REEMPLAZÁ ESTOS VALORES CON LOS TUYOS DE SUPABASE
+// ============================================================
+const SUPABASE_URL = window.__ENV__?.SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = window.__ENV__?.SUPABASE_ANON_KEY || '';
+const ANTHROPIC_KEY = window.__ENV__?.ANTHROPIC_KEY || '';
+// ============================================================
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// LEVELS CONFIGgit log --oneline
+const LEVELS = [
+  { level: 1, name: 'Aprendiz', icon: '🌱', min: 0, max: 300 },
+  { level: 2, name: 'Constante', icon: '🔥', min: 300, max: 700 },
+  { level: 3, name: 'Comprometido', icon: '⚡', min: 700, max: 1300 },
+  { level: 4, name: 'Disciplinado', icon: '🎯', min: 1300, max: 2200 },
+  { level: 5, name: 'Enfocado', icon: '💎', min: 2200, max: 3500 },
+  { level: 6, name: 'Imparable', icon: '🚀', min: 3500, max: 5500 },
+  { level: 7, name: 'Maestro', icon: '👑', min: 5500, max: 99999 },
+];
+
+const MULTIPLIERS = [1, 1, 1.2, 1.4, 1.6, 1.8, 2];
+
+// DEFAULT HABITS
+const DEFAULT_HABITS = [
+  { id: 'h1', name: 'Hice ejercicio', points: 30, is_default: true },
+  { id: 'h2', name: 'Comí bien', points: 20, is_default: true },
+  { id: 'h3', name: 'Trabajé con foco', points: 30, is_default: true },
+  { id: 'h4', name: 'Dormí bien', points: 20, is_default: true },
+  { id: 'h5', name: 'No procrastiné', points: 30, is_default: true },
+  { id: 'h6', name: 'Hice algo creativo', points: 25, is_default: true },
+];
+
+// DEFAULT REWARDS
+const DEFAULT_REWARDS = [
+  { id: 'r1', name: 'Cocinarte algo nuevo', emoji: '🍳', cost: 80, is_default: true },
+  { id: 'r2', name: 'Ir al cine', emoji: '🎬', cost: 100, is_default: true },
+  { id: 'r3', name: 'Clase o experiencia de ejercicio', emoji: '💪', cost: 90, is_default: true },
+  { id: 'r4', name: 'Probar algo nuevo', emoji: '🧪', cost: 130, is_default: true },
+  { id: 'r5', name: 'Salir con amigo o ver familia', emoji: '🫂', cost: 120, is_default: true },
+  { id: 'r6', name: 'Conocer a alguien nuevo', emoji: '🤝', cost: 160, is_default: true },
+  { id: 'r7', name: 'Salir de tu zona de confort', emoji: '😬', cost: 200, is_default: true },
+  { id: 'r8', name: 'Experiencia grande, sentirte orgulloso', emoji: '🏆', cost: 280, is_default: true },
+];
+
+// ROULETTE SEGMENTS
+const ROULETTE_SEGMENTS = [
+  { label: '25 pts', value: 25, color: '#4a4050' },
+  { label: '40 pts', value: 40, color: '#3d4a5c' },
+  { label: '30 pts', value: 30, color: '#3a4a40' },
+  { label: '60 pts', value: 60, color: '#5c4a3a' },
+  { label: '50 pts', value: 50, color: '#4a3d5c' },
+  { label: '35 pts', value: 35, color: '#3a5040' },
+  { label: '80 pts', value: 80, color: '#5c3a3a' },
+  { label: '45 pts', value: 45, color: '#4a5c3a' },
+];
+
+// APP STATE
+let currentUser = null;
+let userProfile = null;
+let todayChecks = {};
+let customHabits = [];
+let customRewards = [];
+let historyItems = [];
+let spunValue = null;
+let selectedEmoji = '⭐';
+let modalMode = 'habit';
+let currentClaimReward = null;
+let rouletteAngle = 0;
+let isSpinning = false;
+
+// ============================================================
+// INIT
+// ============================================================
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    currentUser = session.user;
+    await loadUserData();
+    showApp();
+  } else {
+    showAuth();
+  }
+}
+
+function showApp() {
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  renderAll();
+}
+
+function showAuth() {
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) { showAuthError('Completá los campos.'); return; }
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error) { showAuthError(error.message); return; }
+  currentUser = data.user;
+  await loadUserData();
+  showApp();
+}
+
+async function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  if (!name || !email || !pass) { showAuthError('Completá todos los campos.'); return; }
+  const { data, error } = await sb.auth.signUp({ email, password: pass });
+  if (error) { showAuthError(error.message); return; }
+  currentUser = data.user;
+  await sb.from('profiles').insert({ user_id: currentUser.id, name, total_points: 0, current_points: 0, level: 1 });
+  await loadUserData();
+  showApp();
+}
+
+async function doLogout() {
+  await sb.auth.signOut();
+  currentUser = null;
+  userProfile = null;
+  showAuth();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ============================================================
+// DATA LOADING
+// ============================================================
+async function loadUserData() {
+  // Profile
+  let { data: profile } = await sb.from('profiles').select('*').eq('user_id', currentUser.id).single();
+  if (!profile) {
+    await sb.from('profiles').insert({ user_id: currentUser.id, name: currentUser.email, total_points: 0, current_points: 0, level: 1 });
+    profile = { user_id: currentUser.id, name: currentUser.email, total_points: 0, current_points: 0, level: 1 };
+  }
+  userProfile = profile;
+
+  // Today checks
+  const today = getTodayStr();
+  const { data: checks } = await sb.from('daily_checks').select('*').eq('user_id', currentUser.id).eq('date', today);
+  todayChecks = {};
+  (checks || []).forEach(c => { todayChecks[c.habit_id] = true; });
+
+  // Custom habits
+  const { data: ch } = await sb.from('custom_habits').select('*').eq('user_id', currentUser.id).eq('type', 'habit');
+  customHabits = ch || [];
+
+  // Custom rewards
+  const { data: cr } = await sb.from('custom_habits').select('*').eq('user_id', currentUser.id).eq('type', 'reward');
+  customRewards = cr || [];
+
+  // History
+  const { data: hist } = await sb.from('history').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(30);
+  historyItems = hist || [];
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderAll() {
+  renderTopBar();
+  renderDashboard();
+  renderHabits();
+  renderRewards();
+  renderHistory();
+}
+
+function getLevelData(totalPoints) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (totalPoints >= LEVELS[i].min) return LEVELS[i];
+  }
+  return LEVELS[0];
+}
+
+function getMultiplier(level) {
+  return MULTIPLIERS[Math.min(level - 1, MULTIPLIERS.length - 1)];
+}
+
+function renderTopBar() {
+  if (!userProfile) return;
+  const lvl = getLevelData(userProfile.total_points);
+  document.getElementById('top-level-badge').textContent = `Nv ${lvl.level} — ${lvl.name}`;
+  document.getElementById('top-points').textContent = Math.round(userProfile.current_points);
+}
+
+function renderDashboard() {
+  if (!userProfile) return;
+  const lvl = getLevelData(userProfile.total_points);
+  const nextLvl = LEVELS.find(l => l.level === lvl.level + 1);
+  const ptsInLevel = userProfile.total_points - lvl.min;
+  const ptsNeeded = (nextLvl ? nextLvl.min : lvl.max) - lvl.min;
+  const pct = nextLvl ? Math.min(100, Math.round((ptsInLevel / ptsNeeded) * 100)) : 100;
+
+  document.getElementById('dash-level-name').textContent = lvl.name;
+  document.getElementById('dash-level-num').textContent = `Nivel ${lvl.level}`;
+  document.getElementById('dash-level-icon').textContent = lvl.icon;
+  document.getElementById('dash-progress').style.width = pct + '%';
+  document.getElementById('dash-progress-label').textContent = nextLvl
+    ? `${Math.round(ptsInLevel)} / ${Math.round(ptsNeeded)} pts para el próximo nivel`
+    : '¡Nivel máximo alcanzado!';
+  document.getElementById('dash-total-pts').textContent = Math.round(userProfile.total_points);
+
+  // Habits today
+  const allHabits = [...DEFAULT_HABITS, ...customHabits];
+  const doneCount = allHabits.filter(h => todayChecks[h.id]).length;
+  document.getElementById('dash-habits-today').textContent = doneCount;
+  document.getElementById('dash-habits-sub').textContent = `de ${allHabits.length} completados`;
+
+  // Next reward
+  const allRewards = [...DEFAULT_REWARDS, ...customRewards.map(r => ({ ...r, cost: r.points }))];
+  const pts = userProfile.current_points;
+  const next = allRewards.filter(r => r.cost > pts).sort((a, b) => a.cost - b.cost)[0]
+    || allRewards.sort((a, b) => a.cost - b.cost)[0];
+  if (next) {
+    document.getElementById('dash-reward-emoji').textContent = next.emoji || '🎁';
+    document.getElementById('dash-reward-name').textContent = next.name;
+    const rpct = Math.min(100, Math.round((pts / next.cost) * 100));
+    document.getElementById('dash-reward-progress').style.width = rpct + '%';
+    document.getElementById('dash-reward-label').textContent = `${Math.round(pts)} / ${next.cost} pts`;
+  }
+}
+
+function renderHabits() {
+  const today = new Date();
+  const opts = { weekday: 'long', day: 'numeric', month: 'long' };
+  document.getElementById('habits-date-label').textContent = today.toLocaleDateString('es-AR', opts);
+
+  const lvl = getLevelData(userProfile?.total_points || 0);
+  const mult = getMultiplier(lvl.level);
+
+  const grid = document.getElementById('habits-grid');
+  grid.innerHTML = DEFAULT_HABITS.map(h => habitHTML(h, mult)).join('');
+
+  const cgrid = document.getElementById('custom-habits-grid');
+  cgrid.innerHTML = customHabits.length
+    ? customHabits.map(h => habitHTML(h, mult)).join('')
+    : '<div style="color:var(--text2);font-size:14px;padding:1rem 0">Todavía no agregaste hábitos personalizados.</div>';
+}
+
+function habitHTML(h, mult) {
+  const done = todayChecks[h.id];
+  const pts = Math.round(h.points * mult);
+  return `<div class="habit-item ${done ? 'done' : ''}" onclick="toggleHabit('${h.id}',${h.points})">
+    <div class="habit-left">
+      <div class="habit-name">${h.name}</div>
+      <div class="habit-pts">+${pts} pts ${mult > 1 ? `<span style="color:var(--text2);font-size:12px">(x${mult} nivel)</span>` : ''}</div>
+    </div>
+    <div class="habit-check">${done ? '✓' : ''}</div>
+  </div>`;
+}
+
+function renderRewards() {
+  const pts = userProfile?.current_points || 0;
+  document.getElementById('rewards-pts-label').textContent = `— Tenés ${Math.round(pts)} pts`;
+
+  const allRewards = [
+    ...DEFAULT_REWARDS,
+    ...customRewards.map(r => ({ ...r, cost: r.points }))
+  ];
+
+  document.getElementById('rewards-grid').innerHTML = allRewards.map(r => {
+    const unlocked = pts >= r.cost;
+    return `<div class="reward-item ${unlocked ? 'unlocked' : 'locked'}" ${unlocked ? `onclick="openClaim('${r.id}','${r.emoji || '🎁'}','${r.name}',${r.cost})"` : ''}>
+      <span class="reward-emoji">${r.emoji || '🎁'}</span>
+      <div class="reward-name">${r.name}</div>
+      <div class="reward-cost">${r.cost} pts</div>
+      ${unlocked
+        ? `<button class="btn-claim" onclick="event.stopPropagation();openClaim('${r.id}','${r.emoji || '🎁'}','${r.name}',${r.cost})">Canjear</button>`
+        : `<div class="reward-status">Necesitás ${Math.round(r.cost - pts)} pts más</div>`
+      }
+    </div>`;
+  }).join('');
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (!historyItems.length) {
+    list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">📖</span>Tu historial está vacío. ¡Empezá hoy!</div>';
+    return;
+  }
+  list.innerHTML = historyItems.map(item => {
+    const dot = item.type === 'habit' ? 'good' : item.type === 'reward' ? 'reward' : 'bad';
+    const ptsLabel = item.points > 0 ? `<div class="history-pts">+${item.points} pts</div>` : '';
+    const date = new Date(item.created_at).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `<div class="history-item">
+      <div class="history-dot ${dot}"></div>
+      <div class="history-text">
+        <div>${item.description}</div>
+        <div class="history-date">${date}</div>
+      </div>
+      ${ptsLabel}
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// HABITS TOGGLE
+// ============================================================
+async function toggleHabit(habitId, basePoints) {
+  const today = getTodayStr();
+  const done = todayChecks[habitId];
+
+  const lvl = getLevelData(userProfile.total_points);
+  const mult = getMultiplier(lvl.level);
+  const pts = Math.round(basePoints * mult);
+
+  if (!done) {
+    // Mark done
+    await sb.from('daily_checks').upsert({ user_id: currentUser.id, habit_id: habitId, date: today });
+    todayChecks[habitId] = true;
+
+    const newCurrent = (userProfile.current_points || 0) + pts;
+    const newTotal = (userProfile.total_points || 0) + pts;
+    await sb.from('profiles').update({ current_points: newCurrent, total_points: newTotal }).eq('user_id', currentUser.id);
+
+    const prevLvl = lvl.level;
+    userProfile.current_points = newCurrent;
+    userProfile.total_points = newTotal;
+
+    // Log history
+    const habit = [...DEFAULT_HABITS, ...customHabits].find(h => h.id === habitId);
+    await sb.from('history').insert({ user_id: currentUser.id, type: 'habit', description: `Hábito completado: ${habit?.name || 'Hábito'}`, points: pts });
+
+    showToast(`+${pts} puntos 🔥`, 'gold');
+
+    // Check level up
+    const newLvl = getLevelData(newTotal);
+    if (newLvl.level > prevLvl) {
+      showLevelUp(newLvl);
+    }
+
+    await loadUserData();
+  } else {
+    // Uncheck — only remove points if not a different day
+    await sb.from('daily_checks').delete().eq('user_id', currentUser.id).eq('habit_id', habitId).eq('date', today);
+    delete todayChecks[habitId];
+
+    const newCurrent = Math.max(0, (userProfile.current_points || 0) - pts);
+    const newTotal = Math.max(0, (userProfile.total_points || 0) - pts);
+    await sb.from('profiles').update({ current_points: newCurrent, total_points: newTotal }).eq('user_id', currentUser.id);
+    userProfile.current_points = newCurrent;
+    userProfile.total_points = newTotal;
+    await loadUserData();
+  }
+
+  renderAll();
+}
+
+// ============================================================
+// BAD MOMENT + AI
+// ============================================================
+async function submitBadMoment() {
+  const text = document.getElementById('bad-moment-text').value.trim();
+  if (!text) return;
+
+  const btn = document.querySelector('.bad-moment-area .btn-secondary');
+  btn.textContent = 'Procesando...';
+  btn.disabled = true;
+
+  const allRewards = [...DEFAULT_REWARDS, ...customRewards.map(r => ({ ...r, cost: r.points }))];
+  const pts = userProfile?.current_points || 0;
+  const nextReward = allRewards.filter(r => r.cost > pts).sort((a, b) => a.cost - b.cost)[0];
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 250,
+        system: 'Sos un mentor directo, cálido pero sin rodeos. Cuando alguien te cuenta algo que hizo mal o que no le salió bien, le das un consejo corto, concreto y positivo. Sin sermones. Sin frases motivacionales vacías. Hablás en español rioplatense. Máximo 3 oraciones.',
+        messages: [{ role: 'user', content: `Momento difícil: "${text}". Dame un consejo breve y directo.` }]
+      })
+    });
+    const data = await res.json();
+    const advice = data.content?.[0]?.text || 'Está bien. Lo que importa es que lo registraste. Mañana tenés otra oportunidad.';
+
+    document.getElementById('ai-response-text').textContent = advice;
+    document.getElementById('ai-next-reward-text').innerHTML = nextReward
+      ? `Tu próxima recompensa: <strong>${nextReward.emoji || ''} ${nextReward.name}</strong> — te faltan <strong>${Math.round(nextReward.cost - pts)} pts</strong>.`
+      : '¡Ya podés canjear alguna recompensa!';
+    document.getElementById('ai-response-box').style.display = 'block';
+
+    // Log
+    await sb.from('history').insert({ user_id: currentUser.id, type: 'bad', description: `Momento difícil registrado`, points: 0 });
+    historyItems.unshift({ type: 'bad', description: 'Momento difícil registrado', points: 0, created_at: new Date().toISOString() });
+
+  } catch (e) {
+    document.getElementById('ai-response-text').textContent = 'No se pudo conectar con la IA. Pero que hayas registrado esto ya es un paso.';
+    document.getElementById('ai-response-box').style.display = 'block';
+  }
+
+  btn.textContent = 'Enviar y recibir consejo';
+  btn.disabled = false;
+}
+
+// ============================================================
+// ROULETTE
+// ============================================================
+function drawRoulette(angle) {
+  const canvas = document.getElementById('roulette-canvas');
+  const ctx = canvas.getContext('2d');
+  const cx = 100, cy = 100, r = 95;
+  const slices = ROULETTE_SEGMENTS.length;
+  const sliceAngle = (2 * Math.PI) / slices;
+  ctx.clearRect(0, 0, 200, 200);
+
+  ROULETTE_SEGMENTS.forEach((seg, i) => {
+    const start = angle + i * sliceAngle;
+    const end = start + sliceAngle;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    ctx.strokeStyle = '#0d0d0f';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + sliceAngle / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#e8b84b';
+    ctx.font = 'bold 12px Syne, sans-serif';
+    ctx.fillText(seg.label, r - 8, 4);
+    ctx.restore();
+  });
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 12, 0, 2 * Math.PI);
+  ctx.fillStyle = '#0d0d0f';
+  ctx.fill();
+}
+
+function spinRoulette() {
+  if (isSpinning) return;
+  isSpinning = true;
+  document.getElementById('spin-btn').disabled = true;
+  document.getElementById('roulette-result').textContent = '...';
+
+  const totalRotation = (Math.PI * 2 * 8) + Math.random() * Math.PI * 2;
+  const duration = 3000;
+  const start = performance.now();
+  const startAngle = rouletteAngle;
+
+  function animate(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4);
+    rouletteAngle = startAngle + totalRotation * ease;
+    drawRoulette(rouletteAngle);
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      isSpinning = false;
+      document.getElementById('spin-btn').disabled = false;
+      const sliceAngle = (2 * Math.PI) / ROULETTE_SEGMENTS.length;
+      const normalized = (((-rouletteAngle - Math.PI / 2) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const idx = Math.floor(normalized / sliceAngle) % ROULETTE_SEGMENTS.length;
+      const seg = ROULETTE_SEGMENTS[idx];
+      spunValue = seg.value;
+      document.getElementById('roulette-result').textContent = `¡${seg.label}!`;
+      document.getElementById('modal-save-btn').style.opacity = '1';
+      document.getElementById('modal-save-btn').style.pointerEvents = 'auto';
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+// ============================================================
+// ADD CUSTOM ITEM
+// ============================================================
+function openAddHabit(mode) {
+  modalMode = mode;
+  spunValue = null;
+  selectedEmoji = '⭐';
+  document.getElementById('modal-name-input').value = '';
+  document.getElementById('roulette-result').textContent = 'Girá la ruleta';
+  document.getElementById('modal-save-btn').style.opacity = '0.4';
+  document.getElementById('modal-save-btn').style.pointerEvents = 'none';
+  document.getElementById('spin-btn').disabled = false;
+  document.querySelectorAll('.emoji-opt').forEach(e => e.style.borderColor = 'transparent');
+
+  if (mode === 'habit') {
+    document.getElementById('modal-title').textContent = 'Nuevo hábito';
+    document.getElementById('modal-sub').textContent = 'Dale un nombre y girá la ruleta para ver cuántos puntos vale.';
+    document.getElementById('modal-name-label').textContent = 'Nombre del hábito';
+    document.getElementById('modal-name-input').placeholder = 'Ej: Meditar 10 minutos';
+    document.getElementById('emoji-picker').style.display = 'none';
+  } else {
+    document.getElementById('modal-title').textContent = 'Nueva recompensa';
+    document.getElementById('modal-sub').textContent = 'Dale un nombre, elegí un emoji y girá la ruleta para ver su costo.';
+    document.getElementById('modal-name-label').textContent = 'Nombre de la recompensa';
+    document.getElementById('modal-name-input').placeholder = 'Ej: Masaje relajante';
+    document.getElementById('emoji-picker').style.display = 'block';
+  }
+
+  drawRoulette(rouletteAngle);
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function selectEmoji(el) {
+  document.querySelectorAll('.emoji-opt').forEach(e => e.style.borderColor = 'transparent');
+  el.style.borderColor = 'var(--gold)';
+  selectedEmoji = el.textContent;
+}
+
+async function saveCustomItem() {
+  const name = document.getElementById('modal-name-input').value.trim();
+  if (!name || !spunValue) return;
+
+  if (modalMode === 'habit') {
+    const id = 'ch_' + Date.now();
+    const { data } = await sb.from('custom_habits').insert({ user_id: currentUser.id, name, points: spunValue, type: 'habit', habit_id: id, emoji: null }).select().single();
+    if (data) { data.id = data.habit_id; customHabits.push(data); }
+  } else {
+    const id = 'cr_' + Date.now();
+    const { data } = await sb.from('custom_habits').insert({ user_id: currentUser.id, name, points: spunValue, type: 'reward', habit_id: id, emoji: selectedEmoji }).select().single();
+    if (data) { data.id = data.habit_id; customRewards.push(data); }
+  }
+
+  closeModal('add-modal');
+  showToast(modalMode === 'habit' ? 'Hábito agregado ✓' : 'Recompensa agregada ✓', 'success');
+  renderAll();
+}
+
+// ============================================================
+// CLAIM REWARD
+// ============================================================
+function openClaim(id, emoji, name, cost) {
+  currentClaimReward = { id, emoji, name, cost };
+  document.getElementById('claim-emoji').textContent = emoji;
+  document.getElementById('claim-name').textContent = name;
+  document.getElementById('claim-cost').textContent = cost;
+  document.getElementById('claim-modal').classList.add('open');
+}
+
+async function confirmClaim() {
+  if (!currentClaimReward) return;
+  const { cost, name, emoji } = currentClaimReward;
+  const newCurrent = Math.max(0, (userProfile.current_points || 0) - cost);
+  await sb.from('profiles').update({ current_points: newCurrent }).eq('user_id', currentUser.id);
+  userProfile.current_points = newCurrent;
+
+  await sb.from('history').insert({ user_id: currentUser.id, type: 'reward', description: `Recompensa canjeada: ${emoji} ${name}`, points: -cost });
+  historyItems.unshift({ type: 'reward', description: `Recompensa canjeada: ${emoji} ${name}`, points: -cost, created_at: new Date().toISOString() });
+
+  closeModal('claim-modal');
+  showToast(`¡Disfrutá tu recompensa! ${emoji}`, 'gold');
+  renderAll();
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function showLevelUp(lvl) {
+  document.getElementById('levelup-icon').textContent = lvl.icon;
+  document.getElementById('levelup-text').textContent = `Ahora sos ${lvl.name}`;
+  document.getElementById('levelup-overlay').classList.add('show');
+}
+
+function closeLevelUp() {
+  document.getElementById('levelup-overlay').classList.remove('show');
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function getTodayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// Start
+drawRoulette(0);
+init();
+</script>
+</body>
+</html>
